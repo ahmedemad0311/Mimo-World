@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><script src="https://ahmedemad0311.github.io/Mimo-Assets/mimo-intro.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Mimo World | عالم ميمو ثلاثي الأبعاد</title>
+<style>*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#05060d;color:#fff;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;touch-action:none;user-select:none}
+canvas#v{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.chip{background:#0b0d1acc;border:1px solid #2b3050;border-radius:14px;padding:8px 12px;font-size:clamp(11px,2.6vw,14px);backdrop-filter:blur(6px)}
+.chip b{color:#7dd3fc}
+#map{width:clamp(90px,22vw,150px);height:clamp(90px,22vw,150px);border-radius:12px;border:1px solid #2b3050;background:#0b0d1acc}
+#tip{position:absolute;left:50%;bottom:clamp(120px,22vh,170px);transform:translate(-50%,10px);opacity:0;transition:.25s;background:linear-gradient(135deg,#6366f1,#ec4899);padding:10px 18px;border-radius:30px;font-weight:700;font-size:clamp(13px,3.4vw,17px);box-shadow:0 8px 30px #0008;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#tip.on{opacity:1;transform:translate(-50%,0);animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 8px 40px #ec489988}}
+.pad{position:fixed;bottom:14px;left:0;right:0;display:none;justify-content:space-between;padding:0 14px;pointer-events:none}
+.pad.on{display:flex}.dp{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px;pointer-events:auto}
+.dp button,.act button{pointer-events:auto;background:#0b0d1acc;border:1px solid #3b4170;color:#fff;border-radius:16px;font-size:22px;touch-action:none}
+.dp button:active,.act button:active{background:#6366f1}
+.act{display:flex;gap:8px;align-items:flex-end}.act button{width:70px;height:70px;font-size:15px;font-weight:700}
+#room{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#05060de6;backdrop-filter:blur(8px);padding:16px;z-index:5}
+#room.on{display:flex}
+.card{width:min(94vw,460px);background:linear-gradient(160deg,#141833,#0b0d1a);border:1px solid #3b4170;border-radius:24px;padding:28px 22px;text-align:center;animation:zoom .6s cubic-bezier(.2,1.2,.3,1);box-shadow:0 30px 80px #000a;max-height:92vh;overflow:auto}
+@keyframes zoom{from{transform:scale(.2) rotateX(70deg);opacity:0}}
+.card .ic{font-size:clamp(54px,16vw,84px);animation:float 2.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+.card h2{margin:10px 0;font-size:clamp(20px,6vw,28px)}.card p{color:#aab;line-height:1.8;margin-bottom:18px;font-size:clamp(13px,3.6vw,16px)}
+.btn{display:inline-block;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;text-decoration:none;border:0;padding:12px 22px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;margin:4px;font-family:inherit}
+.btn.g{background:#1d2142;border:1px solid #3b4170}
+#start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 30%,#1a1f4a,#05060d);text-align:center;padding:20px}
+#start h1{font-size:clamp(28px,9vw,56px);background:linear-gradient(90deg,#7dd3fc,#c084fc,#f472b6);-webkit-background-clip:text;color:transparent;animation:glow 3s infinite alternate}@keyframes glow{to{filter:hue-rotate(60deg)}}
+#start p{color:#9aa;max-width:480px;line-height:1.9;font-size:clamp(13px,3.6vw,16px)}
+.keys{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.keys span{background:#141833;border:1px solid #3b4170;border-radius:8px;padding:4px 10px;font-size:13px}
+</style></head><body>
+<canvas id="v"></canvas>
+<div class="hud"><div class="top"><div class="chip">🏛️ <b>Mimo World</b> · Ahmed Qunana<br><span id="cnt">0 / 25</span> مشروع اتزار</div><canvas id="map"></canvas></div><div id="tip"></div></div>
+<div class="pad" id="pad"><div class="dp"><span></span><button id="bF">▲</button><span></span><button id="bL">◀</button><button id="bB">▼</button><button id="bR">▶</button></div><div class="act"><button id="bE">ادخل</button></div></div>
+<div id="room"><div class="card"><div class="ic" id="rI"></div><h2 id="rT"></h2><p id="rD"></p><a class="btn" id="rA" target="_blank" rel="noopener">افتح المشروع 🚀</a><button class="btn g" id="rX">كمّل المشي</button></div></div>
+<div id="start"><h1>🏛️ Mimo World</h1><p>معرض 3D ماشي فيه بنفسك. كل باب هو مشروع، قرّب منه وادخل الأوضة.</p><div class="keys"><span>W A S D / الأسهم: حركة</span><span>E / Enter: ادخل</span><span>M: كتم الصوت</span></div><button class="btn" id="go">ابدأ الجولة</button><a class="btn g" href="https://ahmedemad0311.github.io/Ahmed-Qunana-Portfolio/">← البورتوفوليو</a></div>
+<script>
+const P=[["🛍️", "Mimo Store (Shoes)", "متجر إلكتروني أرشيفي لأحدث السنيكرز والتريندات مع لوحة تحكم سرية (Admin CRUD) ودعم لطلب الواتساب.", "https://ahmedemad0311.github.io/Mimo-Store-Shoes/"], ["🍽️", "Mimo Restaurant", "موقع مطعم تفاعلي فاخر يعرض منيو الطعام مع تجربة حجز طاولات وسلة مشتريات بستايل مظلم عصري.", "https://ahmedemad0311.github.io/Mimo-Restaurant/"], ["🔐", "Mimo Pass", "أداة ذكية لتوليد كلمات مرور قوية وعشوائية بنقرة واحدة، لتأمين الحسابات بأقصى درجات الأمان.", "https://ahmedemad0311.github.io/Mimo-Pass/"], ["✅", "Mimo Tasks", "تطبيق ويب عصري لتنظيم المهام اليومية وإدارتها بكفاءة عالية، يتيح لك إضافة وتتبع وحذف المهام بسهولة بواجهة مظلمة سريعة وجذابة.", "https://ahmedemad0311.github.io/Mimo-Tasks/"], ["✨", "Mimo Intro", "أنيميشن للاسم واللقب + السيرة الذاتية", "https://ahmedemad0311.github.io/Mimo-Intro/"], ["🕒", "Mimo Clock", "ساعة رقمية بالتاريخ", "https://ahmedemad0311.github.io/Mimo-Clock/"], ["🎲", "Mimo Dice", "نرد", "https://ahmedemad0311.github.io/Mimo-Dice/"], ["🧮", "Mimo Calculator", "آلة حاسبة", "https://ahmedemad0311.github.io/Mimo-Calc/"], ["⏱️", "Mimo Stopwatch", "ساعة إيقاف", "https://ahmedemad0311.github.io/Mimo-Stopwatch/"], ["🪙", "Mimo Coin", "ملك أو كتابة", "https://ahmedemad0311.github.io/Mimo-Coin/"], ["🎨", "Mimo Colors", "مولد ألوان", "https://ahmedemad0311.github.io/Mimo-Colors/"], ["📝", "Mimo Notes", "ملاحظات بتتحفظ تلقائي", "https://ahmedemad0311.github.io/Mimo-Notes/"], ["👆", "Mimo Clicker", "لعبة دوس بأسرع ما تقدر", "https://ahmedemad0311.github.io/Mimo-Click/"], ["💬", "Mimo Quotes", "اقتباسات وأمثال", "https://ahmedemad0311.github.io/Mimo-Quotes/"], ["🎤", "Mimo Hamo", "أغاني حمو الطيخا", "https://ahmedemad0311.github.io/Mimo-Hamo/"], ["🎨", "Mimo Paint", "رسم بالفرش والأشكال وحفظ PNG", "https://ahmedemad0311.github.io/Mimo-Paint/"], ["🎬", "Mimo Flix", "تصفح أفلام ومفضلة", "https://ahmedemad0311.github.io/Mimo-Flix/"], ["📋", "Mimo Kanban", "لوحة مهام بالسحب والإفلات", "https://ahmedemad0311.github.io/Mimo-Kanban/"], ["🎧", "Mimo Music", "مشغل وبيت ميكر بأصوات مولّدة", "https://ahmedemad0311.github.io/Mimo-Music/"], ["🔥", "Mimo Fit", "خطة تمارين وسعرات وتايمر", "https://ahmedemad0311.github.io/Mimo-Fit/"], ["🎓", "Mimo Learn", "دروس واختبارات ونقاط XP", "https://ahmedemad0311.github.io/Mimo-Learn/"], ["🎮", "Mimo Game Hub", "5 ألعاب ونتائج محفوظة", "https://ahmedemad0311.github.io/Mimo-Games/"], ["⛅", "Mimo Weather", "طقس مباشر بأي مدينة", "https://ahmedemad0311.github.io/Mimo-Weather/"], ["🛍️", "Mimo Shop Pro", "متجر بسلة وكود خصم", "https://ahmedemad0311.github.io/Mimo-Shop/"], ["✦", "Mimo Studio", "موقع استوديو تصميم كامل", "https://ahmedemad0311.github.io/Mimo-Studio/"]];
+const cv=document.getElementById('v'),x=cv.getContext('2d'),mm=document.getElementById('map'),mx=mm.getContext('2d');
+// map: perimeter doors
+const W=22,H=15;const g=[];for(let j=0;j<H;j++){g.push([]);for(let i=0;i<W;i++)g[j].push((i==0||j==0||i==W-1||j==H-1)?1:0)}
+// pillars
+for(const[i,j]of[[6,4],[15,4],[6,10],[15,10],[10,7],[11,7]])g[j][i]=1;
+// doors along perimeter
+const slots=[];for(let i=2;i<W-2;i+=2){slots.push([i,0]);slots.push([i,H-1])}for(let j=2;j<H-2;j+=2){slots.push([0,j]);slots.push([W-1,j])}
+const doors={};P.forEach((c,k)=>{const s=slots[k%slots.length];g[s[1]][s[0]]=k+2;doors[k+2]=c});
+let px=W/2,py=H/2+2.5,pa=-Math.PI/2,visited=new Set(),muted=false,AC=null,inRoom=false,started=false;
+const keys={};
+function aud(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function beep(f,d,t='sine',v=.06){if(muted||!AC)return;const o=AC.createOscillator(),gn=AC.createGain();o.type=t;o.frequency.value=f;gn.gain.value=v;o.connect(gn);gn.connect(AC.destination);const n=AC.currentTime;gn.gain.exponentialRampToValueAtTime(.0001,n+d);o.start();o.stop(n+d)}
+function resize(){const s=Math.min(1,900/innerWidth);cv.width=Math.floor(innerWidth*Math.max(.5,s)*(innerWidth<600?.7:1));cv.height=Math.floor(innerHeight*cv.width/innerWidth);const m=mm.clientWidth||120;mm.width=m;mm.height=m}
+addEventListener('resize',resize);resize();
+const touch=matchMedia('(pointer:coarse)').matches||innerWidth<700;if(touch)document.getElementById('pad').classList.add('on');
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key=='m'||e.key=='M')muted=!muted;if(e.key=='e'||e.key=='E'||e.key=='Enter')act();if(e.key=='Escape')closeRoom()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function hold(id,k){const b=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=1;aud()},off=e=>{e.preventDefault();keys[k]=0};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)}
+hold('bF','w');hold('bB','s');hold('bL','a');hold('bR','d');document.getElementById('bE').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+// drag to turn
+let dx=null;cv.addEventListener('pointerdown',e=>{dx=e.clientX});addEventListener('pointerup',()=>dx=null);addEventListener('pointermove',e=>{if(dx!==null&&!inRoom){pa+=(e.clientX-dx)*.006;dx=e.clientX}});
+document.getElementById('go').onclick=()=>{aud();started=true;document.getElementById('start').style.display='none';beep(520,.15);setTimeout(()=>beep(780,.2),120)};
+function closeRoom(){inRoom=false;document.getElementById('room').classList.remove('on')}document.getElementById('rX').onclick=closeRoom;
+function target(){const d=cast(pa,true);return d&&d.id>=2&&d.dist<2.2?d:null}
+function act(){if(inRoom||!started)return;const t=target();if(!t)return;const c=doors[t.id];inRoom=true;visited.add(t.id);document.getElementById('cnt').textContent=visited.size+' / '+P.length;rI.textContent=c[0];rT.textContent=c[1];rD.textContent=c[2];rA.href=c[3];document.getElementById('room').classList.add('on');beep(330,.1,'triangle');setTimeout(()=>beep(494,.1,'triangle'),90);setTimeout(()=>beep(659,.25,'triangle'),180)}
+function cast(a,full){let dx=Math.cos(a),dy=Math.sin(a),mx=Math.floor(px),my=Math.floor(py),sx=dx<0?-1:1,sy=dy<0?-1:1,ddx=Math.abs(1/(dx||1e-9)),ddy=Math.abs(1/(dy||1e-9)),sdx=(dx<0?px-mx:mx+1-px)*ddx,sdy=(dy<0?py-my:my+1-py)*ddy,side=0,hit=0;for(let n=0;n<60;n++){if(sdx<sdy){sdx+=ddx;mx+=sx;side=0}else{sdy+=ddy;my+=sy;side=1}if(g[my]&&g[my][mx]){hit=g[my][mx];break}}const dist=side==0?sdx-ddx:sdy-ddy;let wx=side==0?py+dist*dy:px+dist*dx;wx-=Math.floor(wx);return{dist,side,id:hit,u:wx}}
+const FOV=Math.PI/2.6;let t0=performance.now(),bob=0,last=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);requestAnimationFrame(loop)}
+function update(dt){if(inRoom||!started)return;const sp=2.6*dt,ts=2.2*dt;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);pa+=r*ts;if(f){const nx=px+Math.cos(pa)*f*sp,ny=py+Math.sin(pa)*f*sp,m=.25;if(!g[Math.floor(py)][Math.floor(nx+Math.sign(nx-px)*m)])px=nx;if(!g[Math.floor(ny+Math.sign(ny-py)*m)][Math.floor(px)])py=ny;bob+=dt*9;if(Math.floor(bob/Math.PI)!=last_step){last_step=Math.floor(bob/Math.PI);beep(70+(last_step%2)*20,.06,'square',.03)}}
+const t=target(),tip=document.getElementById('tip');if(t){const c=doors[t.id];tip.textContent=c[0]+' '+c[1]+' · '+(touch?'اضغط ادخل':'اضغط E');tip.classList.add('on')}else tip.classList.remove('on')}
+let last_step=0;
+function draw(t){const w=cv.width,h=cv.height,hz=h/2+Math.sin(bob)*h*.006;
+let gr=x.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#05061a');gr.addColorStop(1,'#1c1f4d');x.fillStyle=gr;x.fillRect(0,0,w,hz);
+gr=x.createLinearGradient(0,hz,0,h);gr.addColorStop(0,'#1a1426');gr.addColorStop(1,'#07070f');x.fillStyle=gr;x.fillRect(0,hz,w,h-hz);
+// stars on ceiling
+x.fillStyle='#fff';for(let i=0;i<40;i++){const sx=((i*97+pa*60)%w+w)%w,sy=(i*53)%(hz*.9);x.globalAlpha=.4+.4*Math.sin(t*2+i);x.fillRect(sx,sy,1.5,1.5)}x.globalAlpha=1;
+const step=Math.max(1,Math.round(w/420)),dh={};
+for(let c=0;c<w;c+=step){const ra=pa+Math.atan((c/w-.5)*2*Math.tan(FOV/2));const r=cast(ra),d=r.dist*Math.cos(ra-pa),lh=Math.min(h*2,h/Math.max(d,.05)),y0=hz-lh/2;let col;
+if(r.id>=2){const hue=(r.id*47)%360,pulse=.55+.15*Math.sin(t*3+r.id);const edge=r.u<.08||r.u>.92||(r.u>.46&&r.u<.54&&false);col=edge?`hsl(${hue},90%,${70}%)`:`hsl(${hue},70%,${pulse*50+10}%)`;
+}else{col=r.side?'hsl(235,30%,30%)':'hsl(235,34%,40%)'}
+const fog=Math.min(1,d/12);x.fillStyle=col;x.fillRect(c,y0,step,lh);x.fillStyle=`rgba(5,6,13,${fog*.8})`;x.fillRect(c,y0,step,lh);
+if(r.id>=2){const q=dh[r.id]||(dh[r.id]={n:0,c:0,y:0,l:0,f:1});q.n++;if(Math.abs(r.u-.5)<.06){q.c=c;q.y=y0;q.l=lh;q.f=fog}}
+if(r.id>=2&&lh>20&&r.u>.2&&r.u<.8){x.fillStyle=`rgba(255,255,255,${.25*(1-fog)})`;x.fillRect(c,y0+lh*.18,step,lh*.64)}}
+x.textAlign='center';x.textBaseline='middle';for(const id in dh){const q=dh[id];if(!q.c||q.l<24)continue;x.globalAlpha=1-q.f*.8;x.font=Math.floor(q.l*.34)+'px sans-serif';x.fillText(doors[id][0],q.c,q.y+q.l*.5+Math.sin(t*2+ +id)*q.l*.02);x.globalAlpha=1}
+miniMap(t)}
+function miniMap(t){const s=mm.width/Math.max(W,H),m=mx;m.clearRect(0,0,mm.width,mm.height);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=g[j][i];if(!v)continue;m.fillStyle=v>=2?`hsl(${(v*47)%360},80%,${visited.has(v)?70:50}%)`:'#3a4070';m.fillRect(i*s,j*s,s,s)}m.fillStyle='#fff';m.beginPath();m.arc(px*s,py*s,Math.max(2,s*.45),0,7);m.fill();m.strokeStyle='#fff';m.beginPath();m.moveTo(px*s,py*s);m.lineTo((px+Math.cos(pa)*1.5)*s,(py+Math.sin(pa)*1.5)*s);m.stroke()}
+requestAnimationFrame(loop);
+</script></body></html>
